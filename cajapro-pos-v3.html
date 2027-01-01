@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <title>CajaPro POS v3 — Punto de Venta Profesional</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --surface-3: #374151;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-dark: #059669;
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --purple: #8b5cf6;
+      --purple-soft: rgba(139, 92, 246, 0.15);
+      --border: #263142;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(16, 185, 129, 0.08), transparent 36%),
+        radial-gradient(circle at top left, rgba(59, 130, 246, 0.07), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(9, 13, 22, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 { font-size: 1.05rem; margin: 0; font-weight: 800; letter-spacing: -0.2px; }
+    .brand .sub { font-size: 0.76rem; color: var(--muted); }
+    .header-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--accent-soft); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .badge.blue { background: var(--blue-soft); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
+    .badge.warn { background: var(--warn-soft); color: #fde68a; border-color: rgba(245, 158, 11, 0.35); }
+    .badge.danger { background: var(--danger-soft); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .badge.purple { background: var(--purple-soft); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.35); }
+
+    main { max-width: 900px; margin: 0 auto; padding: 14px; }
+
+    .view { display: none; animation: fadeIn 0.16s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 560px) {
+      .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+    }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--surface-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.06s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary { background: var(--accent); color: #052e16; }
+    button.primary:hover { background: var(--accent-dark); color: #fff; }
+    button.blue { background: var(--blue); color: #fff; }
+    button.warn { background: var(--warn); color: #1f1300; }
+    button.danger { background: var(--danger); color: #fff; }
+    button.purple { background: var(--purple); color: #fff; }
+    button.ghost { background: transparent; border-color: var(--border); color: var(--text); }
+    button.sm { padding: 8px 10px; font-size: 0.82rem; border-radius: 10px; }
+    button.xs { padding: 5px 8px; font-size: 0.75rem; border-radius: 8px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.94rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+    }
+    .kpi .k-label { font-size: 0.72rem; color: var(--muted); }
+    .kpi .k-val { font-size: 1.12rem; font-weight: 800; margin-top: 3px; }
+    .kpi .k-val.green { color: #6ee7b7; }
+    .kpi .k-val.blue { color: #93c5fd; }
+    .kpi .k-val.warn { color: #fde68a; }
+
+    .total-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(15, 23, 42, 0.9));
+      border-radius: 14px;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      margin-bottom: 12px;
+    }
+    .total-box .t-left { display: flex; flex-direction: column; gap: 2px; }
+    .total-box .t-label { color: var(--muted); font-size: 0.84rem; }
+    .total-box .t-bs { color: #93c5fd; font-size: 0.88rem; font-weight: 700; }
+    .total-box strong { font-size: 1.95rem; color: #6ee7b7; letter-spacing: -0.5px; }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-item:last-child { border-bottom: 0; }
+    .cart-meta { font-size: 0.77rem; color: var(--muted); }
+    .cart-actions { display: flex; align-items: center; gap: 5px; }
+
+    .quick-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-top: 10px;
+    }
+    .chip {
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: #6ee7b7; }
+
+    .scanner-box {
+      position: relative;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 10px;
+      display: none;
+      border: 1px solid var(--border);
+    }
+    .scanner-box.active { display: block; }
+    video { width: 100%; max-height: 250px; object-fit: cover; display: block; }
+
+    .alert {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--warn-soft);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 0.82rem;
+      margin-top: 8px;
+      display: none;
+    }
+    .alert.show { display: block; }
+
+    .toast {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #052e16;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      z-index: 120;
+      display: none;
+    }
+    .toast.err { background: var(--danger); color: #fff; }
+    .toast.show { display: block; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(17, 24, 39, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 30;
+    }
+    .nav-btn {
+      border-radius: 0;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      flex-direction: column;
+      gap: 3px;
+      padding: 10px 2px;
+      font-size: 0.72rem;
+    }
+    .nav-btn.active { color: #6ee7b7; background: rgba(16, 185, 129, 0.08); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 70;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .qr-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    #qrContainer {
+      padding: 10px;
+      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      min-width: 204px;
+      min-height: 204px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #qrContainer img, #qrContainer canvas { display: block; margin: 0 auto; }
+
+    .pm-data-box {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .pm-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .ticket-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: pre-wrap;
+      background: #fff;
+      color: #0f172a;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-row:last-child { border-bottom: 0; }
+
+    .subtabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      header, .bottom-nav, main, .toast, .modal-backdrop:not(#ticketModal) { display: none !important; }
+      #ticketModal {
+        position: static !important;
+        display: block !important;
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      .modal { border: 0; max-width: 80mm; padding: 0; box-shadow: none; background: #fff; }
+      .ticket-preview { padding: 0; border-radius: 0; font-size: 12px; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">Listo</div>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1 id="headerStoreName">CajaPro POS</h1>
+        <div class="sub" id="headerMeta">Ticket #001 · IndexedDB</div>
+      </div>
+      <div class="header-badges">
+        <span class="badge blue" id="rateBadge">1$ = Bs. 0.00</span>
+        <span class="badge ok" id="cashStatusBadge">Caja abierta</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. CAJA -->
+    <section id="view-pos" class="view active">
+      <div class="card">
+        <div class="grid-3">
+          <button class="primary sm" id="btnToggleScan">📷 Escanear</button>
+          <button class="warn sm" id="btnOpenBulk">⚖️ Granel</button>
+          <button class="purple sm" id="btnOpenHold">⏸️ Espera (<span id="holdCount">0</span>)</button>
+        </div>
+
+        <div class="scanner-box" id="scannerBox">
+          <video id="video" playsinline muted></video>
+          <div style="padding:8px; display:flex; gap:8px; background:#020617;">
+            <button class="sm ghost" id="btnSwitchCam" style="flex:1;">Cambiar cámara</button>
+            <button class="sm danger" id="btnStopScan">Cerrar</button>
+          </div>
+        </div>
+        <div class="alert" id="scanAlert"></div>
+
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <input id="manualCodeInput" type="text" inputmode="search" placeholder="Código de barras o buscar por nombre..." />
+          <button class="sm blue" id="btnAddManual">Sumar</button>
+        </div>
+
+        <div class="quick-chips" id="quickChips"></div>
+      </div>
+
+      <div class="card">
+        <div class="total-box">
+          <div class="t-left">
+            <span class="t-label">Total a cobrar</span>
+            <span class="t-bs" id="cartTotalBs">Bs. 0.00</span>
+            <span class="cart-meta" id="cartTaxMeta">Sub: $0.00 · IVA: $0.00</span>
+          </div>
+          <strong id="cartTotal">$0.00</strong>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div>
+            <label>Cliente</label>
+            <input id="cartCustomer" placeholder="Consumidor final" />
+          </div>
+          <div>
+            <label>CI / RIF (opcional)</label>
+            <input id="cartCustomerDoc" placeholder="V-..." />
+          </div>
+          <div>
+            <label>Descuento (%)</label>
+            <input id="cartDiscount" type="number" min="0" max="100" step="1" value="0" />
+          </div>
+        </div>
+
+        <div id="cartItems">
+          <div class="cart-meta" style="text-align:center; padding:16px 0;">Carrito vacío. Escaneá o tocá un producto rápido.</div>
+        </div>
+
+        <div class="grid-3" style="margin-top:12px;">
+          <button class="ghost sm" id="btnClearCart">Limpiar</button>
+          <button class="purple sm" id="btnHoldCurrent">Guardar espera</button>
+          <button class="primary sm" id="btnOpenPay">Cobrar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. INVENTARIO & KARDEX -->
+    <section id="view-catalog" class="view">
+      <div class="subtabs">
+        <button class="sm primary" id="subInvProducts">Productos</button>
+        <button class="sm ghost" id="subInvKardex">Kardex / Movimientos</button>
+        <button class="sm ghost" id="subInvBulkPrice">Ajuste masivo %</button>
+      </div>
+
+      <div id="panelInvProducts">
+        <div class="card">
+          <h2 class="card-title">Agregar / editar producto</h2>
+          <div class="grid-2">
+            <div><label>Código de barras</label><input id="catCode" placeholder="7590001" /></div>
+            <div><label>Unidad</label><select id="catUnit"><option value="unidad">Unidad</option><option value="kg">Kilogramo (kg)</option></select></div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div><label>Nombre</label><input id="catName" placeholder="Ej. Harina / Queso" /></div>
+            <div><label>Categoría</label><input id="catCategory" placeholder="Víveres / Charcutería" /></div>
+          </div>
+          <div class="grid-4" style="margin-top:8px;">
+            <div><label>Costo ($)</label><input id="catCost" type="number" step="0.01" min="0" placeholder="0.00" /></div>
+            <div><label>Precio ($)</label><input id="catPrice" type="number" step="0.01" min="0" placeholder="0.00" /></div>
+            <div><label>Stock</label><input id="catStock" type="number" step="0.01" min="0" placeholder="10" /></div>
+            <div><label>Stock mín.</label><input id="catMinStock" type="number" step="0.01" min="0" placeholder="5" /></div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div><label>Proveedor</label><input id="catSupplier" placeholder="Opcional" /></div>
+            <div>
+              <label>Impuesto (IVA)</label>
+              <select id="catTaxable"><option value="0">Exento</option><option value="1">Gravado (aplica IVA %)</option></select>
+            </div>
+          </div>
+          <div class="cart-meta" id="catMarginPreview" style="margin-top:6px;">Margen estimado: 0%</div>
+          <div class="grid-2" style="margin-top:10px;">
+            <button class="ghost sm" id="btnResetCatForm">Limpiar</button>
+            <button class="primary sm" id="btnSaveProduct">Guardar producto</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Inventario (<span id="catCount">0</span>)</span>
+            <input id="catSearch" placeholder="Filtrar..." style="max-width:170px; padding:7px 10px; font-size:0.84rem;" />
+          </div>
+          <div id="catalogList"></div>
+        </div>
+      </div>
+
+      <div id="panelInvKardex" style="display:none;">
+        <div class="card">
+          <h2 class="card-title">Registrar movimiento manual</h2>
+          <div class="grid-2">
+            <div><label>Producto</label><select id="kardexProduct"></select></div>
+            <div><label>Tipo</label><select id="kardexType"><option value="compra">Entrada por compra (+)</option><option value="ajuste_pos">Ajuste positivo (+)</option><option value="merma">Merma / rotura (-)</option><option value="ajuste_neg">Ajuste negativo (-)</option></select></div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div><label>Cantidad</label><input id="kardexQty" type="number" step="0.01" min="0.01" placeholder="1" /></div>
+            <div><label>Nota / Proveedor</label><input id="kardexNote" placeholder="Ej. Factura #12" /></div>
+          </div>
+          <button class="primary sm" id="btnSaveKardex" style="width:100%; margin-top:10px;">Aplicar movimiento</button>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Últimos movimientos</h2>
+          <div id="kardexList"></div>
+        </div>
+      </div>
+
+      <div id="panelInvBulkPrice" style="display:none;">
+        <div class="card">
+          <h2 class="card-title">Actualización masiva de precios</h2>
+          <div class="grid-2">
+            <div><label>Categoría</label><select id="bulkPriceCategory"></select></div>
+            <div><label>Ajuste (%)</label><input id="bulkPricePct" type="number" step="0.1" placeholder="Ej. 10 o -5" /></div>
+          </div>
+          <button class="warn sm" id="btnApplyBulkPrice" style="width:100%; margin-top:10px;">Aplicar ajuste a precios</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CAJA CHICA / ARQUEO -->
+    <section id="view-cash" class="view">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="k-label">Fondo inicial ($)</div><div class="k-val" id="cashOpenVal">$0.00</div></div>
+        <div class="kpi"><div class="k-label">Ventas efect. ($)</div><div class="k-val green" id="cashSalesVal">$0.00</div></div>
+        <div class="kpi"><div class="k-label">Entr./Sal. ($)</div><div class="k-val blue" id="cashMovesVal">$0.00</div></div>
+        <div class="kpi"><div class="k-label">Esperado en caja</div><div class="k-val warn" id="cashExpectedVal">$0.00</div></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Apertura / Movimiento de efectivo</h2>
+        <div class="grid-2">
+          <div><label>Fondo inicial / Apertura ($)</label><input id="cashOpeningInput" type="number" step="0.01" min="0" /></div>
+          <div style="display:flex; align-items:flex-end;"><button class="primary sm" id="btnSetOpening" style="width:100%;">Guardar apertura</button></div>
+        </div>
+        <div class="grid-3" style="margin-top:10px;">
+          <div><label>Tipo</label><select id="cashMoveType"><option value="in">Ingreso (+)</option><option value="out">Retiro / Gasto (-)</option></select></div>
+          <div><label>Monto ($)</label><input id="cashMoveAmount" type="number" step="0.01" min="0.01" /></div>
+          <div><label>Motivo</label><input id="cashMoveNote" placeholder="Ej. Pago agua" /></div>
+        </div>
+        <button class="blue sm" id="btnAddCashMove" style="width:100%; margin-top:10px;">Registrar movimiento</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Movimientos de caja</h2>
+        <div id="cashMovesList"></div>
+      </div>
+    </section>
+
+    <!-- 4. CIERRE / REPORTES -->
+    <section id="view-history" class="view">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="k-label">Ventas válidas ($)</div><div class="k-val green" id="histTotalUsd">$0.00</div></div>
+        <div class="kpi"><div class="k-label">Equivalente Bs.</div><div class="k-val blue" id="histTotalBs">Bs. 0.00</div></div>
+        <div class="kpi"><div class="k-label">Tickets</div><div class="k-val" id="histCount">0</div></div>
+        <div class="kpi"><div class="k-label">Ganancia est.</div><div class="k-val warn" id="histProfit">$0.00</div></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">
+          <span>Desglose por método de pago</span>
+          <div style="display:flex; gap:6px;">
+            <button class="xs blue" id="btnExportSalesCsv">CSV Ventas</button>
+            <button class="xs ghost" id="btnExportInvCsv">CSV Stock</button>
+          </div>
+        </h2>
+        <div id="histBreakdown"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Historial de tickets (con anulación)</h2>
+        <div id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- 5. CONFIGURACIÓN -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h2 class="card-title">🏪 Local, tasa e impuestos</h2>
+        <div class="grid-2">
+          <div><label>Nombre del local</label><input id="cfgName" /></div>
+          <div><label>Tasa del día (Bs. por $1)</label><input id="cfgRate" type="number" step="0.01" min="0" /></div>
+        </div>
+        <div class="grid-3" style="margin-top:8px;">
+          <div><label>Moneda</label><input id="cfgCurrency" maxlength="5" /></div>
+          <div><label>IVA (%)</label><input id="cfgIva" type="number" step="0.1" min="0" /></div>
+          <div><label>PIN seguridad (opcional)</label><input id="cfgPin" type="password" maxlength="8" placeholder="Ej. 1234" /></div>
+        </div>
+        <div style="margin-top:8px;"><label>Pie de ticket</label><input id="cfgFooter" /></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📲 Pago Móvil (QR real)</h2>
+        <div class="grid-2">
+          <div><label>Banco</label><input id="cfgPmBank" placeholder="0102 - Banco de Venezuela" /></div>
+          <div><label>Teléfono</label><input id="cfgPmPhone" type="tel" placeholder="04121234567" /></div>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div><label>Cédula / RIF</label><input id="cfgPmDoc" placeholder="V-12345678" /></div>
+          <div><label>Titular</label><input id="cfgPmHolder" /></div>
+        </div>
+        <div style="margin-top:8px;">
+          <label>Formato del QR</label>
+          <select id="cfgQrFormat">
+            <option value="text">Texto legible (Banco, Teléfono, CI/RIF, Monto Bs.)</option>
+            <option value="compact">Compacto (código|teléfono|CI|monto)</option>
+          </select>
+        </div>
+        <button class="primary sm" id="btnSaveConfig" style="width:100%; margin-top:12px;">Guardar configuración</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">💾 Respaldo JSON completo</h2>
+        <div class="grid-2">
+          <button class="sm" id="btnExportJson">⬇️ Exportar JSON</button>
+          <button class="sm ghost" id="btnImportJsonTrigger">⬆️ Importar JSON</button>
+        </div>
+        <input type="file" id="importJsonFile" accept="application/json,.json" style="display:none;" />
+        <div class="cart-meta" style="margin-top:8px;">Esquema v3 con validación automática. Almacenado en IndexedDB (con respaldo localStorage).</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="pos">🧾<span>Caja</span></button>
+    <button class="nav-btn" data-view="catalog">📦<span>Stock</span></button>
+    <button class="nav-btn" data-view="cash">💵<span>Arqueo</span></button>
+    <button class="nav-btn" data-view="history">📊<span>Cierre</span></button>
+    <button class="nav-btn" data-view="settings">⚙️<span>Config</span></button>
+  </nav>
+
+  <!-- MODAL GRANEL -->
+  <div class="modal-backdrop" id="bulkModal">
+    <div class="modal">
+      <h3 style="margin:0 0 10px;">⚖️ Venta a granel</h3>
+      <label>Producto por kg</label>
+      <select id="bulkProduct"></select>
+      <div class="grid-2" style="margin-top:10px;">
+        <div><label>Gramos (g)</label><input id="bulkGrams" type="number" min="1" step="1" /></div>
+        <div><label>O importe ($)</label><input id="bulkAmount" type="number" min="0.01" step="0.01" /></div>
+      </div>
+      <div class="total-box" style="margin-top:12px;">
+        <div class="t-left"><span class="t-label">Calculado</span><span class="t-bs" id="bulkCalcBs">Bs. 0.00</span></div>
+        <strong id="bulkCalcText" style="font-size:1.1rem;">0 g — $0.00</strong>
+      </div>
+      <div class="grid-2">
+        <button class="ghost sm" onclick="closeModal('bulkModal')">Cancelar</button>
+        <button class="primary sm" id="btnAddBulk">Agregar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EN ESPERA -->
+  <div class="modal-backdrop" id="holdModal">
+    <div class="modal">
+      <h3 style="margin:0 0 10px;">⏸️ Carritos en espera</h3>
+      <div id="holdList"></div>
+      <button class="ghost sm" onclick="closeModal('holdModal')" style="width:100%; margin-top:10px;">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- MODAL ALTA RÁPIDA -->
+  <div class="modal-backdrop" id="quickAddModal">
+    <div class="modal">
+      <h3 style="margin:0 0 4px;">Código nuevo</h3>
+      <div class="cart-meta" id="quickCodeLabel" style="margin-bottom:10px;"></div>
+      <label>Nombre</label><input id="quickName" />
+      <div class="grid-3" style="margin-top:8px;">
+        <div><label>Precio ($)</label><input id="quickPrice" type="number" step="0.01" min="0" /></div>
+        <div><label>Stock</label><input id="quickStock" type="number" step="0.01" min="0" value="10" /></div>
+        <div><label>Unidad</label><select id="quickUnit"><option value="unidad">Unidad</option><option value="kg">kg</option></select></div>
+      </div>
+      <div class="grid-2" style="margin-top:12px;">
+        <button class="ghost sm" onclick="closeModal('quickAddModal')">Cancelar</button>
+        <button class="primary sm" id="btnSaveQuick">Guardar y sumar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL COBRO CON PAGOS MIXTOS + QR REAL -->
+  <div class="modal-backdrop" id="payModal">
+    <div class="modal">
+      <h3 style="margin:0 0 8px;">Cobrar (pago simple o mixto)</h3>
+      <div class="total-box">
+        <div class="t-left"><span class="t-label">Total venta</span><span class="t-bs" id="payTotalBs">Bs. 0.00</span></div>
+        <strong id="payTotal">$0.00</strong>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div><label>💵 Efectivo ($)</label><input id="payCashUsd" type="number" step="0.01" min="0" value="0" /></div>
+        <div><label>💴 Efectivo (Bs.)</label><input id="payCashBs" type="number" step="0.01" min="0" value="0" /></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div><label>📲 Pago Móvil (Bs.)</label><input id="payPmBs" type="number" step="0.01" min="0" value="0" /></div>
+        <div><label>💳 Punto / Zelle ($)</label><input id="payOtherUsd" type="number" step="0.01" min="0" value="0" /></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div><label>Método Punto/Zelle</label><select id="payOtherType"><option>Punto de venta</option><option>Zelle</option><option>Transferencia</option></select></div>
+        <div><label>Ref. / Comprobante</label><input id="payRef" placeholder="Opcional" /></div>
+      </div>
+
+      <div class="cart-meta" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+        <button class="xs ghost" onclick="fillFullPay('cashUsd')">Todo Efect. $</button>
+        <button class="xs ghost" onclick="fillFullPay('cashBs')">Todo Efect. Bs.</button>
+        <button class="xs blue" onclick="fillFullPay('pmBs')">Todo Pago Móvil</button>
+        <button class="xs ghost" onclick="fillFullPay('otherUsd')">Todo Punto/Zelle</button>
+      </div>
+
+      <div class="pm-data-box" id="paySummaryBox">
+        <div class="pm-row"><span>Pagado (eq. $):</span><strong id="payPaidUsd">$0.00</strong></div>
+        <div class="pm-row"><span>Falta / Vuelto ($):</span><strong id="payBalanceUsd" style="color:#6ee7b7;">$0.00</strong></div>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <button class="xs blue" id="btnTogglePmQr" style="width:100%;">🔳 Mostrar / actualizar QR de Pago Móvil</button>
+        <div id="pmQrWrap" style="display:none; margin-top:8px;">
+          <div class="pm-data-box">
+            <div class="pm-row"><span><strong>Banco:</strong> <span id="pmViewBank">-</span></span></div>
+            <div class="pm-row"><span><strong>Tel:</strong> <span id="pmViewPhone">-</span></span><button class="xs ghost" onclick="copyText(state.config.pmPhone, 'Teléfono copiado')">Copiar</button></div>
+            <div class="pm-row"><span><strong>CI/RIF:</strong> <span id="pmViewDoc">-</span></span><button class="xs ghost" onclick="copyText(state.config.pmDoc, 'CI/RIF copiado')">Copiar</button></div>
+            <div class="pm-row"><span><strong>Monto Bs.:</strong> <span id="pmViewBs">0.00</span></span><button class="xs blue" onclick="copyText(currentPmQrBs().toFixed(2), 'Monto Bs. copiado')">Copiar</button></div>
+          </div>
+          <div class="qr-card">
+            <div id="qrContainer"></div>
+            <div style="font-size:0.72rem; color:#475569; text-align:center;">QR estándar escaneable con los datos de tu Pago Móvil.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <button class="ghost sm" onclick="closeModal('payModal')">Cancelar</button>
+        <button class="primary sm" id="btnConfirmSale">Confirmar cobro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TICKET -->
+  <div class="modal-backdrop" id="ticketModal">
+    <div class="modal">
+      <div class="ticket-preview" id="ticketText"></div>
+      <div class="grid-2 no-print" style="margin-top:12px;">
+        <button class="sm" id="btnShareWa">📲 WhatsApp</button>
+        <button class="primary sm" onclick="window.print()">🖨️ Imprimir</button>
+      </div>
+      <button class="ghost sm no-print" onclick="closeModal('ticketModal')" style="width:100%; margin-top:8px;">Listo</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+  <script>
+    const DB_NAME = 'CajaProPOS_DB';
+    const STORE_NAME = 'app_state';
+    const STATE_KEY = 'singleton_v3';
+    const LS_FALLBACK = 'cajapro_pos_v3_fallback';
+
+    const defaultState = {
+      schemaVersion: 3,
+      config: {
+        storeName: 'CajaPro POS',
+        currency: '$',
+        rate: 50.0,
+        ivaPct: 16,
+        pin: '',
+        footer: 'Gracias por su compra',
+        pmBank: '0102 - Banco de Venezuela',
+        pmPhone: '04121234567',
+        pmDoc: 'V-12345678',
+        pmHolder: 'Mi Negocio',
+        qrFormat: 'text'
+      },
+      ticketSeq: 1,
+      cashOpening: 0,
+      cashMoves: [],
+      catalog: [
+        { code: '759001', name: 'Pan francés', category: 'Panadería', cost: 1.5, price: 2.5, unit: 'kg', stock: 15, minStock: 5, supplier: '', taxable: false },
+        { code: '759002', name: 'Queso fresco', category: 'Charcutería', cost: 5.2, price: 7.5, unit: 'kg', stock: 8, minStock: 3, supplier: '', taxable: false },
+        { code: '759003', name: 'Agua mineral 1.5L', category: 'Bebidas', cost: 0.7, price: 1.2, unit: 'unidad', stock: 24, minStock: 6, supplier: '', taxable: true },
+        { code: '759004', name: 'Harina de maíz 1kg', category: 'Víveres', cost: 0.9, price: 1.35, unit: 'unidad', stock: 30, minStock: 10, supplier: '', taxable: false }
+      ],
+      kardex: [],
+      heldCarts: [],
+      sales: []
+    };
+
+    let state = structuredClone(defaultState);
+    let cart = [];
+    let lastTicketText = '';
+    let isSubmittingSale = false;
+    let pendingQuickCode = '';
+    let scanning = false, useFrontCam = false, stream = null, zxingReader = null, scanRaf = null;
+
+    // IndexedDB helpers con respaldo a localStorage
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject('No IndexedDB');
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadState() {
+      try {
+        const db = await openDB();
+        const data = await new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        });
+        if (data) return mergeSchema(data);
+      } catch {}
+      try {
+        const raw = localStorage.getItem(LS_FALLBACK);
+        if (raw) return mergeSchema(JSON.parse(raw));
+      } catch {}
+      return structuredClone(defaultState);
+    }
+
+    function mergeSchema(data) {
+      return {
+        schemaVersion: 3,
+        config: { ...defaultState.config, ...(data.config || {}) },
+        ticketSeq: Number(data.ticketSeq) || 1,
+        cashOpening: Number(data.cashOpening) || 0,
+        cashMoves: Array.isArray(data.cashMoves) ? data.cashMoves : [],
+        catalog: Array.isArray(data.catalog) ? data.catalog : structuredClone(defaultState.catalog),
+        kardex: Array.isArray(data.kardex) ? data.kardex : [],
+        heldCarts: Array.isArray(data.heldCarts) ? data.heldCarts : [],
+        sales: Array.isArray(data.sales) ? data.sales : []
+      };
+    }
+
+    async function saveState() {
+      try {
+        localStorage.setItem(LS_FALLBACK, JSON.stringify(state));
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(state, STATE_KEY);
+      } catch {}
+      renderHeader();
+      renderQuickChips();
+      document.getElementById('holdCount').textContent = state.heldCarts.length;
+    }
+
+    function toast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `toast show${isErr ? ' err' : ''}`;
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function requirePin(actionName) {
+      const pin = (state.config.pin || '').trim();
+      if (!pin) return true;
+      const entered = prompt(`Ingresá el PIN para ${actionName}:`);
+      if (entered === pin) return true;
+      toast('PIN incorrecto', true);
+      return false;
+    }
+
+    const money = (n) => `${state.config.currency}${(Number(n) || 0).toFixed(2)}`;
+    const bs = (usd) => `Bs. ${((Number(usd) || 0) * (Number(state.config.rate) || 0)).toFixed(2)}`;
+    const openModal = (id) => document.getElementById(id).classList.add('open');
+    const closeModal = (id) => document.getElementById(id).classList.remove('open');
+
+    function copyText(text, label) {
+      if (!text) return;
+      navigator.clipboard?.writeText(String(text)).then(() => toast(label || 'Copiado')).catch(() => prompt('Copiá:', text));
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
+
+    function renderHeader() {
+      const rate = Number(state.config.rate) || 0;
+      document.getElementById('headerStoreName').textContent = state.config.storeName;
+      document.getElementById('headerMeta').textContent = `Ticket #${String(state.ticketSeq).padStart(3, '0')} · IndexedDB`;
+      document.getElementById('rateBadge').textContent = `1${state.config.currency} = Bs. ${rate.toFixed(2)}`;
+      document.getElementById('holdCount').textContent = state.heldCarts.length;
+    }
+
+    function renderQuickChips() {
+      const el = document.getElementById('quickChips');
+      el.innerHTML = state.catalog.slice(0, 10).map(p =>
+        `<div class="chip" onclick="quickTap('${escapeAttr(p.code)}')">${escapeHtml(p.name)} · ${money(p.price)}</div>`
+      ).join('');
+    }
+
+    window.quickTap = (code) => {
+      const p = state.catalog.find(x => x.code === code);
+      if (!p) return;
+      if (p.unit === 'kg') openBulkModal(p.code);
+      else addUnitItem(p);
+    };
+
+    // Navegación
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const view = btn.dataset.view;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`view-${view}`).classList.add('active');
+        if (view === 'catalog') { renderCatalog(); renderKardex(); renderBulkPriceCats(); }
+        if (view === 'cash') renderCashView();
+        if (view === 'history') renderHistory();
+        if (view === 'settings') renderSettings();
+      });
+    });
+
+    // Subtabs Inventario
+    function switchInvTab(tab) {
+      const m = { prod: ['subInvProducts', 'panelInvProducts'], kardex: ['subInvKardex', 'panelInvKardex'], bulk: ['subInvBulkPrice', 'panelInvBulkPrice'] };
+      Object.entries(m).forEach(([k, [b, p]]) => {
+        document.getElementById(b).className = k === tab ? 'sm primary' : 'sm ghost';
+        document.getElementById(p).style.display = k === tab ? 'block' : 'none';
+      });
+    }
+    document.getElementById('subInvProducts').onclick = () => switchInvTab('prod');
+    document.getElementById('subInvKardex').onclick = () => { renderKardex(); switchInvTab('kardex'); };
+    document.getElementById('subInvBulkPrice').onclick = () => { renderBulkPriceCats(); switchInvTab('bulk'); };
+
+    // Cálculos carrito (IVA + descuento)
+    function calcCartTotals() {
+      const discPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('cartDiscount').value) || 0));
+      const ivaPct = Math.max(0, Number(state.config.ivaPct) || 0);
+      let subtotal = 0, taxableBase = 0;
+      cart.forEach(i => {
+        subtotal += i.subtotal;
+        if (i.taxable) taxableBase += i.subtotal;
+      });
+      const discAmt = subtotal * (discPct / 100);
+      const taxableAfterDisc = taxableBase * (1 - discPct / 100);
+      const ivaAmt = taxableAfterDisc * (ivaPct / 100);
+      const total = Number((subtotal - discAmt + ivaAmt).toFixed(2));
+      return { subtotal, discPct, discAmt, ivaPct, ivaAmt, total, totalBs: Number((total * (Number(state.config.rate) || 0)).toFixed(2)) };
+    }
+
+    function addUnitItem(prod) {
+      const ex = cart.find(i => i.code === prod.code && i.unit === 'unidad');
+      if (ex) { ex.qty += 1; ex.subtotal = Number((ex.qty * ex.unitPrice).toFixed(2)); }
+      else cart.push({ code: prod.code, name: prod.name, unit: 'unidad', qty: 1, unitPrice: prod.price, cost: prod.cost || 0, taxable: !!prod.taxable, subtotal: prod.price });
+      renderCart();
+      toast(`+1 ${prod.name}`);
+    }
+
+    function addBulkItem(prod, grams) {
+      const kg = grams / 1000;
+      const subtotal = Number((kg * prod.price).toFixed(2));
+      cart.push({ code: prod.code, name: prod.name, unit: 'kg', qty: kg, grams, unitPrice: prod.price, cost: prod.cost || 0, taxable: !!prod.taxable, subtotal });
+      renderCart();
+      toast(`+${grams}g ${prod.name}`);
+    }
+
+    function renderCart() {
+      const t = calcCartTotals();
+      document.getElementById('cartTotal').textContent = money(t.total);
+      document.getElementById('cartTotalBs').textContent = `Bs. ${t.totalBs.toFixed(2)}`;
+      document.getElementById('cartTaxMeta').textContent = `Sub: ${money(t.subtotal)} · Desc: -${money(t.discAmt)} · IVA(${t.ivaPct}%): ${money(t.ivaAmt)}`;
+      const box = document.getElementById('cartItems');
+      if (!cart.length) { box.innerHTML = '<div class="cart-meta" style="text-align:center; padding:16px 0;">Carrito vacío.</div>'; return; }
+      box.innerHTML = cart.map((item, idx) => `
+        <div class="cart-item">
+          <div>
+            <div style="font-weight:700; font-size:0.93rem;">${escapeHtml(item.name)} ${item.taxable ? '<span class="badge blue" style="font-size:0.65rem;">IVA</span>' : ''}</div>
+            <div class="cart-meta">${item.unit === 'kg' ? `${item.grams}g @ ${money(item.unitPrice)}/kg` : `${item.qty} x ${money(item.unitPrice)}`}</div>
+          </div>
+          <div class="cart-actions">
+            <strong>${money(item.subtotal)}</strong>
+            ${item.unit === 'unidad' ? `<button class="xs" onclick="changeQty(${idx},-1)">-</button><button class="xs" onclick="changeQty(${idx},1)">+</button>` : ''}
+            <button class="xs danger" onclick="removeCartItem(${idx})">✕</button>
+          </div>
+        </div>`).join('');
+    }
+    document.getElementById('cartDiscount').addEventListener('input', renderCart);
+    window.changeQty = (i, d) => { cart[i].qty += d; if (cart[i].qty <= 0) cart.splice(i, 1); else cart[i].subtotal = Number((cart[i].qty * cart[i].unitPrice).toFixed(2)); renderCart(); };
+    window.removeCartItem = (i) => { cart.splice(i, 1); renderCart(); };
+    document.getElementById('btnClearCart').onclick = () => { cart = []; document.getElementById('cartDiscount').value = '0'; document.getElementById('cartCustomer').value = ''; document.getElementById('cartCustomerDoc').value = ''; renderCart(); };
+
+    // Carritos en espera
+    document.getElementById('btnHoldCurrent').onclick = () => {
+      if (!cart.length) return toast('No hay productos para poner en espera', true);
+      state.heldCarts.push({
+        id: Date.now(),
+        customer: document.getElementById('cartCustomer').value.trim() || 'Cliente en espera',
+        doc: document.getElementById('cartCustomerDoc').value.trim(),
+        discount: document.getElementById('cartDiscount').value,
+        date: new Date().toLocaleTimeString('es-VE'),
+        items: structuredClone(cart)
+      });
+      cart = [];
+      saveState();
+      renderCart();
+      toast('Venta guardada en espera');
+    };
+    document.getElementById('btnOpenHold').onclick = () => {
+      const box = document.getElementById('holdList');
+      box.innerHTML = state.heldCarts.map((h, i) => `
+        <div class="list-row">
+          <div><strong>${escapeHtml(h.customer)}</strong><div class="cart-meta">${h.date} · ${h.items.length} ítems</div></div>
+          <div style="display:flex; gap:6px;">
+            <button class="xs primary" onclick="restoreHold(${i})">Recuperar</button>
+            <button class="xs danger" onclick="deleteHold(${i})">🗑️</button>
+          </div>
+        </div>`).join('') || '<div class="cart-meta">No hay ventas en espera.</div>';
+      openModal('holdModal');
+    };
+    window.restoreHold = (i) => {
+      const h = state.heldCarts.splice(i, 1)[0];
+      cart = h.items;
+      document.getElementById('cartCustomer').value = h.customer;
+      document.getElementById('cartCustomerDoc').value = h.doc || '';
+      document.getElementById('cartDiscount').value = h.discount || '0';
+      saveState(); renderCart(); closeModal('holdModal'); toast('Venta recuperada');
+    };
+    window.deleteHold = (i) => { state.heldCarts.splice(i, 1); saveState(); document.getElementById('btnOpenHold').click(); };
+
+    // Búsqueda / Escáner
+    function handleCodeOrSearch(raw) {
+      const q = (raw || '').trim();
+      if (!q) return;
+      const byCode = state.catalog.find(p => p.code.toLowerCase() === q.toLowerCase());
+      if (byCode) return byCode.unit === 'kg' ? openBulkModal(byCode.code) : addUnitItem(byCode);
+      const byName = state.catalog.find(p => p.name.toLowerCase().includes(q.toLowerCase()));
+      if (byName) return byName.unit === 'kg' ? openBulkModal(byName.code) : addUnitItem(byName);
+      pendingQuickCode = q;
+      document.getElementById('quickCodeLabel').textContent = `Código: ${q}`;
+      document.getElementById('quickName').value = '';
+      document.getElementById('quickPrice').value = '';
+      openModal('quickAddModal');
+    }
+    document.getElementById('btnAddManual').onclick = () => { const el = document.getElementById('manualCodeInput'); handleCodeOrSearch(el.value); el.value = ''; };
+    document.getElementById('manualCodeInput').addEventListener('keydown', e => { if (e.key === 'Enter') { handleCodeOrSearch(e.target.value); e.target.value = ''; } });
+    document.getElementById('btnSaveQuick').onclick = () => {
+      const name = document.getElementById('quickName').value.trim();
+      const price = parseFloat(document.getElementById('quickPrice').value);
+      const stock = parseFloat(document.getElementById('quickStock').value) || 0;
+      const unit = document.getElementById('quickUnit').value;
+      if (!name || isNaN(price) || price < 0) return toast('Completá nombre y precio', true);
+      const prod = { code: pendingQuickCode, name, category: 'General', cost: 0, price, unit, stock, minStock: 3, supplier: '', taxable: false };
+      state.catalog.push(prod);
+      saveState(); closeModal('quickAddModal');
+      unit === 'kg' ? openBulkModal(prod.code) : addUnitItem(prod);
+    };
+
+    // Granel
+    function openBulkModal(code = '') {
+      const kg = state.catalog.filter(p => p.unit === 'kg');
+      if (!kg.length) return toast('No hay productos por kg', true);
+      const sel = document.getElementById('bulkProduct');
+      sel.innerHTML = kg.map(p => `<option value="${escapeHtml(p.code)}">${escapeHtml(p.name)} (${money(p.price)}/kg)</option>`).join('');
+      if (code) sel.value = code;
+      document.getElementById('bulkGrams').value = '500';
+      recalcBulk('grams');
+      openModal('bulkModal');
+    }
+    function recalcBulk(src) {
+      const prod = state.catalog.find(p => p.code === document.getElementById('bulkProduct').value);
+      if (!prod || prod.price <= 0) return;
+      const gEl = document.getElementById('bulkGrams'), aEl = document.getElementById('bulkAmount');
+      let grams = src === 'amount' ? Math.round(((parseFloat(aEl.value) || 0) / prod.price) * 1000) : (parseFloat(gEl.value) || 0);
+      if (src === 'amount') gEl.value = grams || ''; else aEl.value = ((grams / 1000) * prod.price).toFixed(2);
+      const total = (grams / 1000) * prod.price;
+      document.getElementById('bulkCalcText').textContent = `${grams} g — ${money(total)}`;
+      document.getElementById('bulkCalcBs').textContent = bs(total);
+    }
+    document.getElementById('btnOpenBulk').onclick = () => openBulkModal();
+    document.getElementById('bulkProduct').onchange = () => recalcBulk('grams');
+    document.getElementById('bulkGrams').oninput = () => recalcBulk('grams');
+    document.getElementById('bulkAmount').oninput = () => recalcBulk('amount');
+    document.getElementById('btnAddBulk').onclick = () => {
+      const prod = state.catalog.find(p => p.code === document.getElementById('bulkProduct').value);
+      const grams = parseFloat(document.getElementById('bulkGrams').value);
+      if (!prod || isNaN(grams) || grams <= 0) return toast('Peso inválido', true);
+      addBulkItem(prod, grams); closeModal('bulkModal');
+    };
+
+    // Cámara
+    function showScanAlert(msg) { const el = document.getElementById('scanAlert'); el.textContent = msg; el.classList.add('show'); }
+    async function startScanner() {
+      document.getElementById('scanAlert').classList.remove('show');
+      document.getElementById('scannerBox').classList.add('active');
+      scanning = true;
+      const video = document.getElementById('video');
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error('Requiere HTTPS o localhost.');
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: useFrontCam ? 'user' : 'environment' } });
+        video.srcObject = stream; await video.play();
+        if ('BarcodeDetector' in window) {
+          const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'upc_a', 'qr_code'] });
+          const loop = async () => {
+            if (!scanning) return;
+            try { const c = await det.detect(video); if (c.length) { stopScanner(); handleCodeOrSearch(c[0].rawValue); return; } } catch {}
+            scanRaf = requestAnimationFrame(loop);
+          };
+          scanRaf = requestAnimationFrame(loop);
+        } else if (window.ZXing) {
+          zxingReader = new ZXing.BrowserMultiFormatReader();
+          zxingReader.decodeFromVideoElement(video, (r) => { if (r && scanning) { const t = r.getText(); stopScanner(); handleCodeOrSearch(t); } });
+        } else showScanAlert('Usá el ingreso manual.');
+      } catch (e) { showScanAlert(`Cámara no disponible: ${e.message}`); }
+    }
+    function stopScanner() {
+      scanning = false;
+      if (scanRaf) cancelAnimationFrame(scanRaf);
+      if (zxingReader) { zxingReader.reset(); zxingReader = null; }
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      document.getElementById('scannerBox').classList.remove('active');
+    }
+    document.getElementById('btnToggleScan').onclick = () => scanning ? stopScanner() : startScanner();
+    document.getElementById('btnStopScan').onclick = stopScanner;
+    document.getElementById('btnSwitchCam').onclick = () => { useFrontCam = !useFrontCam; stopScanner(); startScanner(); };
+
+    // Cobro y pagos mixtos + QR real
+    function currentPmQrBs() {
+      const pm = parseFloat(document.getElementById('payPmBs').value) || 0;
+      return pm > 0 ? pm : calcCartTotals().totalBs;
+    }
+    function calcPaymentBalance() {
+      const rate = Number(state.config.rate) || 1;
+      const cUsd = parseFloat(document.getElementById('payCashUsd').value) || 0;
+      const cBs = parseFloat(document.getElementById('payCashBs').value) || 0;
+      const pmBs = parseFloat(document.getElementById('payPmBs').value) || 0;
+      const oUsd = parseFloat(document.getElementById('payOtherUsd').value) || 0;
+      const paidUsd = cUsd + oUsd + ((cBs + pmBs) / rate);
+      const diff = paidUsd - calcCartTotals().total;
+      document.getElementById('payPaidUsd').textContent = money(paidUsd);
+      const balEl = document.getElementById('payBalanceUsd');
+      balEl.textContent = diff >= -0.009 ? `Vuelto: ${money(Math.max(0, diff))}` : `Falta: ${money(Math.abs(diff))}`;
+      balEl.style.color = diff >= -0.009 ? '#6ee7b7' : '#fca5a5';
+      return { cUsd, cBs, pmBs, oUsd, paidUsd, diff };
+    }
+    ['payCashUsd', 'payCashBs', 'payPmBs', 'payOtherUsd'].forEach(id => document.getElementById(id).addEventListener('input', calcPaymentBalance));
+
+    window.fillFullPay = (type) => {
+      const t = calcCartTotals();
+      ['payCashUsd', 'payCashBs', 'payPmBs', 'payOtherUsd'].forEach(id => document.getElementById(id).value = '0');
+      if (type === 'cashUsd') document.getElementById('payCashUsd').value = t.total.toFixed(2);
+      if (type === 'cashBs') document.getElementById('payCashBs').value = t.totalBs.toFixed(2);
+      if (type === 'pmBs') document.getElementById('payPmBs').value = t.totalBs.toFixed(2);
+      if (type === 'otherUsd') document.getElementById('payOtherUsd').value = t.total.toFixed(2);
+      calcPaymentBalance();
+    };
+
+    document.getElementById('btnOpenPay').onclick = () => {
+      if (!cart.length) return toast('El carrito está vacío', true);
+      const t = calcCartTotals();
+      document.getElementById('payTotal').textContent = money(t.total);
+      document.getElementById('payTotalBs').textContent = `Bs. ${t.totalBs.toFixed(2)}`;
+      document.getElementById('payRef').value = '';
+      document.getElementById('pmQrWrap').style.display = 'none';
+      fillFullPay('cashUsd');
+      openModal('payModal');
+    };
+
+    function renderPagoMovilQR() {
+      const c = state.config;
+      const montoBs = currentPmQrBs().toFixed(2);
+      document.getElementById('pmViewBank').textContent = c.pmBank || '-';
+      document.getElementById('pmViewPhone').textContent = c.pmPhone || '-';
+      document.getElementById('pmViewDoc').textContent = c.pmDoc || '-';
+      document.getElementById('pmViewBs').textContent = `Bs. ${montoBs}`;
+      const bankCode = (c.pmBank.match(/\d{4}/) || [c.pmBank])[0];
+      const payload = c.qrFormat === 'compact'
+        ? `PM|${bankCode}|${c.pmPhone}|${c.pmDoc}|${montoBs}`
+        : `PAGO MOVIL\nComercio: ${c.storeName}\nBanco: ${c.pmBank}\nTel: ${c.pmPhone}\nCI/RIF: ${c.pmDoc}\nTitular: ${c.pmHolder}\nMonto: Bs. ${montoBs}\nTicket: #${String(state.ticketSeq).padStart(3,'0')}`;
+      const box = document.getElementById('qrContainer');
+      box.innerHTML = '';
+      if (typeof QRCode === 'undefined') { box.innerHTML = '<div style="font-size:0.78rem; color:#b91c1c;">Sin conexión para QR. Usá copiar datos.</div>'; return; }
+      new QRCode(box, { text: payload, width: 192, height: 192, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    }
+    document.getElementById('btnTogglePmQr').onclick = () => {
+      const w = document.getElementById('pmQrWrap');
+      w.style.display = 'block';
+      renderPagoMovilQR();
+    };
+
+    document.getElementById('btnConfirmSale').onclick = () => {
+      if (isSubmittingSale) return;
+      const p = calcPaymentBalance();
+      if (p.diff < -0.01) return toast('El monto pagado es menor al total', true);
+      isSubmittingSale = true;
+      const t = calcCartTotals();
+      const ticketNumber = state.ticketSeq;
+      const now = new Date();
+      const customer = document.getElementById('cartCustomer').value.trim() || 'Consumidor final';
+      const customerDoc = document.getElementById('cartCustomerDoc').value.trim();
+      const otherType = document.getElementById('payOtherType').value;
+      const ref = document.getElementById('payRef').value.trim();
+
+      const payments = [];
+      if (p.cUsd > 0) payments.push({ method: 'Efectivo $', amount: p.cUsd, currency: '$' });
+      if (p.cBs > 0) payments.push({ method: 'Efectivo Bs.', amount: p.cBs, currency: 'Bs.' });
+      if (p.pmBs > 0) payments.push({ method: 'Pago Móvil', amount: p.pmBs, currency: 'Bs.' });
+      if (p.oUsd > 0) payments.push({ method: otherType, amount: p.oUsd, currency: '$' });
+      const methodLabel = payments.length > 1 ? 'Mixto' : (payments[0]?.method || 'Efectivo $');
+
+      let costTotal = 0;
+      cart.forEach(item => {
+        const prod = state.catalog.find(x => x.code === item.code);
+        costTotal += (item.cost || 0) * item.qty;
+        if (prod) {
+          prod.stock = Math.max(0, Number((prod.stock - item.qty).toFixed(2)));
+          state.kardex.unshift({ date: now.toISOString(), code: prod.code, name: prod.name, type: 'venta', qty: -item.qty, note: `Ticket #${ticketNumber}` });
+        }
+      });
+
+      state.sales.unshift({
+        ticket: ticketNumber,
+        date: now.toISOString(),
+        status: 'ok',
+        customer,
+        customerDoc,
+        method: methodLabel,
+        payments,
+        ref,
+        subtotal: t.subtotal,
+        discPct: t.discPct,
+        ivaAmt: t.ivaAmt,
+        total: t.total,
+        totalBs: t.totalBs,
+        profit: Number((t.total - t.ivaAmt - costTotal).toFixed(2)),
+        items: structuredClone(cart)
+      });
+      state.ticketSeq += 1;
+      saveState();
+
+      lastTicketText = [
+        state.config.storeName.toUpperCase(),
+        `Ticket #${String(ticketNumber).padStart(3, '0')}`,
+        now.toLocaleString('es-VE'),
+        `Cliente: ${customer}${customerDoc ? ' · ' + customerDoc : ''}`,
+        '------------------------------',
+        ...cart.map(i => i.unit === 'kg' ? `${i.name} (${i.grams}g) ${money(i.subtotal)}` : `${i.qty}x ${i.name} ${money(i.subtotal)}`),
+        '------------------------------',
+        `Subtotal: ${money(t.subtotal)}`,
+        ...(t.discAmt > 0 ? [`Descuento (${t.discPct}%): -${money(t.discAmt)}`] : []),
+        ...(t.ivaAmt > 0 ? [`IVA (${t.ivaPct}%): ${money(t.ivaAmt)}`] : []),
+        `TOTAL: ${money(t.total)}`,
+        `EQ. BS.: Bs. ${t.totalBs.toFixed(2)}`,
+        `PAGO: ${methodLabel}`,
+        ...payments.map(x => ` - ${x.method}: ${x.currency === 'Bs.' ? 'Bs. ' : state.config.currency}${x.amount.toFixed(2)}`),
+        ...(p.diff > 0.01 ? [`Vuelto eq.: ${money(p.diff)}`] : []),
+        ...(ref ? [`Ref: ${ref}`] : []),
+        '',
+        state.config.footer
+      ].join('\n');
+
+      document.getElementById('ticketText').textContent = lastTicketText;
+      cart = []; document.getElementById('cartDiscount').value = '0'; document.getElementById('cartCustomer').value = ''; document.getElementById('cartCustomerDoc').value = '';
+      renderCart(); closeModal('payModal'); openModal('ticketModal');
+      setTimeout(() => isSubmittingSale = false, 300);
+    };
+
+    document.getElementById('btnShareWa').onclick = () => window.open(`https://wa.me/?text=${encodeURIComponent(lastTicketText)}`, '_blank', 'noopener');
+
+    // Inventario
+    function updateMarginPreview() {
+      const c = parseFloat(document.getElementById('catCost').value) || 0;
+      const p = parseFloat(document.getElementById('catPrice').value) || 0;
+      const m = p > 0 ? (((p - c) / p) * 100).toFixed(1) : 0;
+      document.getElementById('catMarginPreview').textContent = `Margen estimado: ${m}% (Ganancia: ${money(p - c)})`;
+    }
+    document.getElementById('catCost').oninput = updateMarginPreview;
+    document.getElementById('catPrice').oninput = updateMarginPreview;
+
+    function renderCatalog() {
+      const f = (document.getElementById('catSearch').value || '').toLowerCase();
+      const list = state.catalog.filter(p => p.name.toLowerCase().includes(f) || p.code.toLowerCase().includes(f) || (p.category || '').toLowerCase().includes(f));
+      document.getElementById('catCount').textContent = state.catalog.length;
+      document.getElementById('catalogList').innerHTML = list.map(p => {
+        const low = (p.stock ?? 0) <= (p.minStock ?? 5);
+        return `<div class="list-row">
+          <div>
+            <strong>${escapeHtml(p.name)}</strong>
+            <span class="badge ${low ? 'warn' : 'ok'}" style="margin-left:5px; font-size:0.66rem;">${p.stock ?? 0} ${p.unit}</span>
+            ${p.taxable ? '<span class="badge blue" style="margin-left:4px; font-size:0.64rem;">IVA</span>' : ''}
+            <div class="cart-meta">${escapeHtml(p.code)} · ${escapeHtml(p.category || 'General')} · ${money(p.price)}/${p.unit} (Costo: ${money(p.cost || 0)})</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="xs" onclick="editProduct('${escapeAttr(p.code)}')">Editar</button>
+            <button class="xs danger" onclick="deleteProduct('${escapeAttr(p.code)}')">🗑️</button>
+          </div>
+        </div>`;
+      }).join('') || '<div class="cart-meta">Sin resultados.</div>';
+    }
+    document.getElementById('catSearch').oninput = renderCatalog;
+    document.getElementById('btnResetCatForm').onclick = () => { ['catCode','catName','catCategory','catCost','catPrice','catStock','catMinStock','catSupplier'].forEach(id => document.getElementById(id).value = ''); updateMarginPreview(); };
+    document.getElementById('btnSaveProduct').onclick = () => {
+      const code = document.getElementById('catCode').value.trim();
+      const name = document.getElementById('catName').value.trim();
+      const price = parseFloat(document.getElementById('catPrice').value);
+      if (!code || !name || isNaN(price) || price < 0) return toast('Completá código, nombre y precio', true);
+      const item = {
+        code, name,
+        category: document.getElementById('catCategory').value.trim() || 'General',
+        unit: document.getElementById('catUnit').value,
+        cost: parseFloat(document.getElementById('catCost').value) || 0,
+        price,
+        stock: parseFloat(document.getElementById('catStock').value) || 0,
+        minStock: parseFloat(document.getElementById('catMinStock').value) || 0,
+        supplier: document.getElementById('catSupplier').value.trim(),
+        taxable: document.getElementById('catTaxable').value === '1'
+      };
+      const idx = state.catalog.findIndex(p => p.code === code);
+      if (idx >= 0) state.catalog[idx] = item; else state.catalog.push(item);
+      saveState(); renderCatalog(); toast('Producto guardado');
+    };
+    window.editProduct = (code) => {
+      const p = state.catalog.find(x => x.code === code); if (!p) return;
+      document.getElementById('catCode').value = p.code;
+      document.getElementById('catName').value = p.name;
+      document.getElementById('catCategory').value = p.category || '';
+      document.getElementById('catUnit').value = p.unit;
+      document.getElementById('catCost').value = p.cost ?? 0;
+      document.getElementById('catPrice').value = p.price;
+      document.getElementById('catStock').value = p.stock ?? 0;
+      document.getElementById('catMinStock').value = p.minStock ?? 0;
+      document.getElementById('catSupplier').value = p.supplier || '';
+      document.getElementById('catTaxable').value = p.taxable ? '1' : '0';
+      updateMarginPreview();
+    };
+    window.deleteProduct = (code) => {
+      if (!requirePin('eliminar producto')) return;
+      state.catalog = state.catalog.filter(x => x.code !== code);
+      saveState(); renderCatalog(); toast('Producto eliminado');
+    };
+
+    // Kardex & Ajuste masivo
+    function renderKardex() {
+      const sel = document.getElementById('kardexProduct');
+      sel.innerHTML = state.catalog.map(p => `<option value="${escapeHtml(p.code)}">${escapeHtml(p.name)} (${p.stock} ${p.unit})</option>`).join('');
+      document.getElementById('kardexList').innerHTML = state.kardex.slice(0, 40).map(k => `
+        <div class="list-row">
+          <div><strong>${escapeHtml(k.name)}</strong><div class="cart-meta">${new Date(k.date).toLocaleString('es-VE')} · ${escapeHtml(k.type)} · ${escapeHtml(k.note || '')}</div></div>
+          <span class="badge ${k.qty >= 0 ? 'ok' : 'warn'}">${k.qty >= 0 ? '+' : ''}${k.qty}</span>
+        </div>`).join('') || '<div class="cart-meta">Sin movimientos todavía.</div>';
+    }
+    document.getElementById('btnSaveKardex').onclick = () => {
+      const prod = state.catalog.find(p => p.code === document.getElementById('kardexProduct').value);
+      const type = document.getElementById('kardexType').value;
+      const qtyRaw = parseFloat(document.getElementById('kardexQty').value);
+      if (!prod || isNaN(qtyRaw) || qtyRaw <= 0) return toast('Cantidad inválida', true);
+      const signed = (type === 'compra' || type === 'ajuste_pos') ? qtyRaw : -qtyRaw;
+      prod.stock = Math.max(0, Number(((prod.stock || 0) + signed).toFixed(2)));
+      state.kardex.unshift({ date: new Date().toISOString(), code: prod.code, name: prod.name, type, qty: signed, note: document.getElementById('kardexNote').value.trim() });
+      document.getElementById('kardexQty').value = ''; document.getElementById('kardexNote').value = '';
+      saveState(); renderKardex(); toast('Movimiento aplicado');
+    };
+    function renderBulkPriceCats() {
+      const cats = [...new Set(state.catalog.map(p => p.category || 'General'))];
+      document.getElementById('bulkPriceCategory').innerHTML = `<option value="__ALL__">Todas las categorías</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    }
+    document.getElementById('btnApplyBulkPrice').onclick = () => {
+      if (!requirePin('ajuste masivo de precios')) return;
+      const cat = document.getElementById('bulkPriceCategory').value;
+      const pct = parseFloat(document.getElementById('bulkPricePct').value);
+      if (isNaN(pct)) return toast('Porcentaje inválido', true);
+      state.catalog.forEach(p => {
+        if (cat === '__ALL__' || (p.category || 'General') === cat) {
+          p.price = Math.max(0, Number((p.price * (1 + pct / 100)).toFixed(2)));
+        }
+      });
+      saveState(); renderCatalog(); toast(`Precios ajustados (${pct}%)`);
+    };
+
+    // Arqueo / Caja chica
+    function renderCashView() {
+      const cashSalesUsd = state.sales.filter(s => s.status !== 'void').reduce((acc, s) => {
+        const ps = s.payments || [];
+        return acc + ps.filter(p => p.method === 'Efectivo $').reduce((a, b) => a + b.amount, 0);
+      }, 0);
+      const movesNet = state.cashMoves.reduce((a, m) => a + (m.type === 'in' ? m.amount : -m.amount), 0);
+      const expected = (state.cashOpening || 0) + cashSalesUsd + movesNet;
+      document.getElementById('cashOpeningInput').value = state.cashOpening || 0;
+      document.getElementById('cashOpenVal').textContent = money(state.cashOpening || 0);
+      document.getElementById('cashSalesVal').textContent = money(cashSalesUsd);
+      document.getElementById('cashMovesVal').textContent = money(movesNet);
+      document.getElementById('cashExpectedVal').textContent = money(expected);
+      document.getElementById('cashMovesList').innerHTML = state.cashMoves.map(m => `
+        <div class="list-row">
+          <div><strong>${escapeHtml(m.note || (m.type === 'in' ? 'Ingreso' : 'Retiro'))}</strong><div class="cart-meta">${new Date(m.date).toLocaleString('es-VE')}</div></div>
+          <span class="badge ${m.type === 'in' ? 'ok' : 'danger'}">${m.type === 'in' ? '+' : '-'}${money(m.amount)}</span>
+        </div>`).join('') || '<div class="cart-meta">Sin movimientos de caja.</div>';
+    }
+    document.getElementById('btnSetOpening').onclick = () => {
+      state.cashOpening = parseFloat(document.getElementById('cashOpeningInput').value) || 0;
+      saveState(); renderCashView(); toast('Apertura actualizada');
+    };
+    document.getElementById('btnAddCashMove').onclick = () => {
+      const amt = parseFloat(document.getElementById('cashMoveAmount').value);
+      if (isNaN(amt) || amt <= 0) return toast('Monto inválido', true);
+      state.cashMoves.unshift({ date: new Date().toISOString(), type: document.getElementById('cashMoveType').value, amount: amt, note: document.getElementById('cashMoveNote').value.trim() });
+      document.getElementById('cashMoveAmount').value = ''; document.getElementById('cashMoveNote').value = '';
+      saveState(); renderCashView(); toast('Movimiento registrado');
+    };
+
+    // Historial, anulación y CSV
+    function renderHistory() {
+      const valid = state.sales.filter(s => s.status !== 'void');
+      const sumUsd = valid.reduce((a, s) => a + s.total, 0);
+      const sumBs = valid.reduce((a, s) => a + (s.totalBs || s.total * state.config.rate), 0);
+      const profit = valid.reduce((a, s) => a + (s.profit || 0), 0);
+      document.getElementById('histTotalUsd').textContent = money(sumUsd);
+      document.getElementById('histTotalBs').textContent = `Bs. ${sumBs.toFixed(2)}`;
+      document.getElementById('histCount').textContent = valid.length;
+      document.getElementById('histProfit').textContent = money(profit);
+
+      const byMethod = {};
+      valid.forEach(s => { byMethod[s.method] = (byMethod[s.method] || 0) + s.total; });
+      document.getElementById('histBreakdown').innerHTML = Object.entries(byMethod).map(([m, v]) => `
+        <div class="list-row"><span>${escapeHtml(m)}</span><strong style="color:#6ee7b7;">${money(v)}</strong></div>`).join('') || '<div class="cart-meta">Sin ventas todavía.</div>';
+
+      document.getElementById('historyList').innerHTML = state.sales.map((s, idx) => `
+        <div class="list-row">
+          <div>
+            <strong>Ticket #${String(s.ticket).padStart(3, '0')}</strong>
+            ${s.status === 'void' ? '<span class="badge danger" style="margin-left:4px; font-size:0.65rem;">ANULADO</span>' : ''}
+            <div class="cart-meta">${new Date(s.date).toLocaleString('es-VE')} · ${escapeHtml(s.method)} · ${escapeHtml(s.customer || '')}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <div style="text-align:right;"><strong>${money(s.total)}</strong><div class="cart-meta">Bs. ${(s.totalBs || 0).toFixed(2)}</div></div>
+            ${s.status !== 'void' ? `<button class="xs danger" onclick="voidSale(${idx})">Anular</button>` : ''}
+          </div>
+        </div>`).join('') || '<div class="cart-meta">Sin ventas registradas.</div>';
+    }
+    window.voidSale = (idx) => {
+      if (!requirePin('anular venta')) return;
+      const s = state.sales[idx]; if (!s || s.status === 'void') return;
+      s.status = 'void';
+      (s.items || []).forEach(item => {
+        const p = state.catalog.find(x => x.code === item.code);
+        if (p) {
+          p.stock = Number(((p.stock || 0) + item.qty).toFixed(2));
+          state.kardex.unshift({ date: new Date().toISOString(), code: p.code, name: p.name, type: 'anulacion', qty: item.qty, note: `Anulación Ticket #${s.ticket}` });
+        }
+      });
+      saveState(); renderHistory(); toast(`Ticket #${s.ticket} anulado y stock devuelto`);
+    };
+
+    function downloadCsv(filename, rows) {
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = filename; a.click();
+    }
+    document.getElementById('btnExportSalesCsv').onclick = () => {
+      const rows = [['Ticket','Fecha','Estado','Cliente','Metodo','TotalUSD','TotalBs','IVA','GananciaEst']];
+      state.sales.forEach(s => rows.push([s.ticket, s.date, s.status || 'ok', s.customer, s.method, s.total, s.totalBs, s.ivaAmt || 0, s.profit || 0]));
+      downloadCsv(`ventas-cajapro-${new Date().toISOString().slice(0,10)}.csv`, rows);
+    };
+    document.getElementById('btnExportInvCsv').onclick = () => {
+      const rows = [['Codigo','Nombre','Categoria','Unidad','Costo','Precio','Stock','MinStock','IVA']];
+      state.catalog.forEach(p => rows.push([p.code, p.name, p.category, p.unit, p.cost || 0, p.price, p.stock || 0, p.minStock || 0, p.taxable ? 'SI' : 'NO']));
+      downloadCsv(`inventario-cajapro-${new Date().toISOString().slice(0,10)}.csv`, rows);
+    };
+
+    // Configuración y JSON
+    function renderSettings() {
+      const c = state.config;
+      document.getElementById('cfgName').value = c.storeName;
+      document.getElementById('cfgRate').value = c.rate;
+      document.getElementById('cfgCurrency').value = c.currency;
+      document.getElementById('cfgIva').value = c.ivaPct ?? 16;
+      document.getElementById('cfgPin').value = c.pin || '';
+      document.getElementById('cfgFooter').value = c.footer;
+      document.getElementById('cfgPmBank').value = c.pmBank;
+      document.getElementById('cfgPmPhone').value = c.pmPhone;
+      document.getElementById('cfgPmDoc').value = c.pmDoc;
+      document.getElementById('cfgPmHolder').value = c.pmHolder;
+      document.getElementById('cfgQrFormat').value = c.qrFormat || 'text';
+    }
+    document.getElementById('btnSaveConfig').onclick = () => {
+      state.config = {
+        storeName: document.getElementById('cfgName').value.trim() || 'CajaPro POS',
+        rate: parseFloat(document.getElementById('cfgRate').value) || 0,
+        currency: document.getElementById('cfgCurrency').value.trim() || '$',
+        ivaPct: parseFloat(document.getElementById('cfgIva').value) || 0,
+        pin: document.getElementById('cfgPin').value.trim(),
+        footer: document.getElementById('cfgFooter').value.trim() || 'Gracias por su compra',
+        pmBank: document.getElementById('cfgPmBank').value.trim(),
+        pmPhone: document.getElementById('cfgPmPhone').value.trim(),
+        pmDoc: document.getElementById('cfgPmDoc').value.trim(),
+        pmHolder: document.getElementById('cfgPmHolder').value.trim(),
+        qrFormat: document.getElementById('cfgQrFormat').value
+      };
+      saveState(); renderCart(); toast('Configuración guardada');
+    };
+    document.getElementById('btnExportJson').onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `respaldo-cajapro-v3-${new Date().toISOString().slice(0,10)}.json`; a.click();
+    };
+    document.getElementById('btnImportJsonTrigger').onclick = () => document.getElementById('importJsonFile').click();
+    document.getElementById('importJsonFile').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data.catalog)) throw new Error('Esquema inválido');
+        state = mergeSchema(data);
+        await saveState(); renderCatalog(); renderCashView(); renderHistory(); renderSettings();
+        toast('Respaldo importado');
+      } catch { toast('Archivo JSON inválido o corrupto', true); }
+      finally { e.target.value = ''; }
+    });
+
+    // Init
+    (async () => {
+      state = await loadState();
+      renderHeader();
+      renderQuickChips();
+      renderCart();
+    })();
+  </script>
+</body>
+</html>
